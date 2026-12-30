@@ -1,0 +1,25 @@
+{
+  "id": "com.raphaelm.antigravityusage",
+  "name": "Antigravity Usage",
+  "version": "1.0.0",
+  "author": "Raphael Mesquita",
+  "description": "Exibe a porcentagem usada de cota do Google Antigravity (Gemini e Claude/GPT) via agy usage.",
+  "icon": "assets/plugin.png",
+  "main": "app.mjs",
+  "locales": {
+    "en": {
+      "Exibe a porcentagem usada de cota do Google Antigravity (Gemini e Claude/GPT) via agy usage.": "Displays Google Antigravity quota usage percentage (Gemini and Claude/GPT) via agy usage.",
+      "Mostra a porcentagem usada de cota do Antigravity (5h e Semanal).": "Shows Antigravity quota usage percentage (5h and Weekly)."
+    }
+  },
+  "actions": [
+    {
+      "id": "com.raphaelm.antigravityusage.quota",
+      "name": "Antigravity Usage",
+      "tooltip": "Mostra a porcentagem usada de cota do Antigravity (5h e Semanal).",
+      "icon": "assets/action.png",
+      "ui": "ui/inspector.html",
+      "controllers": ["Keypad"]
+    }
+  ]
+}

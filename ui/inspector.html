@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Antigravity Usage</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      color: #e2e8f0;
+      background: transparent;
+    }
+    .field { margin-bottom: 12px; }
+    .lbl {
+      display: block;
+      margin-bottom: 5px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .checks {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #f8fafc;
+      font-weight: 500;
+    }
+    .chk input { margin: 0; accent-color: #19d9c8; }
+    select, input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .hint {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="field">
+    <label class="lbl" for="style">Desenho</label>
+    <select id="style">
+      <option value="bars">Barras</option>
+      <option value="ring">Anéis (círculo)</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="layout">Formato</label>
+    <select id="layout">
+      <option value="auto">Automático (detecta janela larga do D200)</option>
+      <option value="square">Quadrado (tecla comum)</option>
+      <option value="wide">Largo (janela larga / botão estendido)</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <span class="lbl">Modelos</span>
+    <div class="checks">
+      <label class="chk"><input id="showGemini" type="checkbox" checked /> Gemini</label>
+      <label class="chk"><input id="show3p" type="checkbox" /> Claude / GPT</label>
+    </div>
+    <div class="hint">Claude e GPT compartilham a mesma cota no Antigravity.</div>
+  </div>
+
+  <div class="field">
+    <span class="lbl">Período</span>
+    <div class="checks">
+      <label class="chk"><input id="show5h" type="checkbox" checked /> 5 horas</label>
+      <label class="chk"><input id="showWeekly" type="checkbox" checked /> Semanal</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="pressAction">Ao apertar a tecla</label>
+    <select id="pressAction">
+      <option value="refresh">Atualizar agora</option>
+      <option value="cycle-models">Alternar modelos (Gemini / Claude·GPT / Ambos)</option>
+      <option value="cycle-style">Alternar desenho (Barras / Anéis)</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="refreshSeconds">Atualização automática (segundos)</label>
+    <input id="refreshSeconds" type="number" min="30" max="3600" step="10" value="120" />
+    <div class="hint">Mínimo 30s. Padrão: 120s (2 minutos).</div>
+  </div>
+
+  <script src="/deck-ui.js"></script>
+  <script>
+    const styleEl = document.getElementById('style');
+    const layoutEl = document.getElementById('layout');
+    const showGeminiEl = document.getElementById('showGemini');
+    const show3pEl = document.getElementById('show3p');
+    const show5hEl = document.getElementById('show5h');
+    const showWeeklyEl = document.getElementById('showWeekly');
+    const pressActionEl = document.getElementById('pressAction');
+    const refreshEl = document.getElementById('refreshSeconds');
+    const ui = new DeckUI();
+
+    function keepOne(changed, other) {
+      if (!changed.checked && !other.checked) changed.checked = true;
+    }
+
+    ui.onSettings((s) => {
+      const cfg = s || {};
+      styleEl.value = cfg.style === 'ring' ? 'ring' : 'bars';
+      layoutEl.value = ['square', 'wide'].includes(cfg.layout) ? cfg.layout : 'auto';
+      showGeminiEl.checked = cfg.showGemini !== false;
+      show3pEl.checked = cfg.show3p === true;
+      if (!showGeminiEl.checked && !show3pEl.checked) showGeminiEl.checked = true;
+      show5hEl.checked = cfg.show5h !== false;
+      showWeeklyEl.checked = cfg.showWeekly !== false;
+      if (!show5hEl.checked && !showWeeklyEl.checked) show5hEl.checked = true;
+      pressActionEl.value = ['cycle-models', 'cycle-style'].includes(cfg.pressAction) ? cfg.pressAction : 'refresh';
+      refreshEl.value = cfg.refreshSeconds || 120;
+    });
+
+    function saveSettings() {
+      const refreshSeconds = Math.max(30, parseInt(refreshEl.value, 10) || 120);
+      ui.save({
+        style: styleEl.value,
+        layout: layoutEl.value,
+        showGemini: showGeminiEl.checked,
+        show3p: show3pEl.checked,
+        show5h: show5hEl.checked,
+        showWeekly: showWeeklyEl.checked,
+        pressAction: pressActionEl.value,
+        refreshSeconds,
+      });
+    }
+
+    showGeminiEl.addEventListener('change', () => { keepOne(showGeminiEl, show3pEl); saveSettings(); });
+    show3pEl.addEventListener('change', () => { keepOne(show3pEl, showGeminiEl); saveSettings(); });
+    show5hEl.addEventListener('change', () => { keepOne(show5hEl, showWeeklyEl); saveSettings(); });
+    showWeeklyEl.addEventListener('change', () => { keepOne(showWeeklyEl, show5hEl); saveSettings(); });
+    styleEl.addEventListener('change', saveSettings);
+    layoutEl.addEventListener('change', saveSettings);
+    pressActionEl.addEventListener('change', saveSettings);
+    refreshEl.addEventListener('change', saveSettings);
+  </script>
+</body>
+</html>

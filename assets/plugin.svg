@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <rect width="144" height="144" rx="24" fill="#12141c"/>
+  <circle cx="72" cy="72" r="44" fill="none" stroke="#262b38" stroke-width="12"/>
+  <circle cx="72" cy="72" r="44" fill="none" stroke="#8ab4f8" stroke-width="12" stroke-linecap="round"
+    stroke-dasharray="276.46" stroke-dashoffset="90" transform="rotate(-90 72 72)"/>
+  <text x="72" y="80" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="bold">AGY</text>
+</svg>
